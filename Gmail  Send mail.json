@@ -1,0 +1,136 @@
+{
+  "name": "Gmail  Send mail",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f22d4f2a-fd86-4f4f-bba4-d8158a6569c9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1vI-JJMZUR-MfykTOVE-WBKVhsh4P_5GANiQN3XMe28o",
+          "mode": "list",
+          "cachedResultName": "Student_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vI-JJMZUR-MfykTOVE-WBKVhsh4P_5GANiQN3XMe28o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vI-JJMZUR-MfykTOVE-WBKVhsh4P_5GANiQN3XMe28o/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e408388e-8359-468e-80a3-ab83f26076c9",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "u0fNanRHQL0cBm9J",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst rows = $input.all()\n  .map(item => item.json)\n  .filter(row => row.Name || row.name);\n\nif (rows.length === 0) {\n  return [];\n}\n\nconst recipient = \"srivasa100@gmail.com\";\n\nconst subject = `Student Data Summary - ${rows.length} Records`;\n\n// Create HTML table rows\nconst tableRows = rows.map((student, index) => `\n  <tr>\n    <td>${index + 1}</td>\n    <td>${student.Name || student.name || \"N/A\"}</td>\n    <td>${student.Email || student.email || \"N/A\"}</td>\n    <td>${student.Course || student.course || \"N/A\"}</td>\n    <td>${student.Status || student.status || \"N/A\"}</td>\n  </tr>\n`).join(\"\");\n\n// Build HTML email\nconst body = `\n<html>\n<body style=\"font-family: Arial, sans-serif;\">\n\n<p>Hi Srini,</p>\n\n<p>\nHere is the latest student data retrieved\nfrom Google Sheets.\n</p>\n\n<p><b>Total Records: ${rows.length}</b></p>\n\n<table border=\"1\" cellpadding=\"10\"\n       cellspacing=\"0\"\n       style=\"border-collapse: collapse;\n              width: 100%;\n              text-align: left;\">\n\n  <tr style=\"background-color: #e8eef7;\">\n    <th>S.No</th>\n    <th>Name</th>\n    <th>Email</th>\n    <th>Course</th>\n    <th>Status</th>\n  </tr>\n\n  ${tableRows}\n\n</table>\n\n<br>\n\n<p>Regards,<br>\n<b>Your Automation Bot</b></p>\n\n<p style=\"color: gray; font-size: 12px;\">\nThis is an automatically generated email.\n</p>\n\n</body>\n</html>\n`;\n\nreturn [{\n  json: {\n    to: recipient,\n    subject: subject,\n    body: body\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cdd79390-87ef-498e-8c0c-338bb32ab9d3",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "2647287c-22c3-4993-8f01-cdf1efffb6ec",
+      "name": "Send a message",
+      "webhookId": "b1e74b85-050e-4d3d-9f9a-bb3813722711",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "VqyxdvUd3NwfvsS9",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "17467196-5023-4172-8daf-75fad0ed2eed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f2951538dfbdf4a4063fe77c17555466ab32ed076b8514d325cc80216929a1e6"
+  },
+  "nodeGroups": [],
+  "id": "eCS5nnUWT8zDHjSB",
+  "tags": []
+}
